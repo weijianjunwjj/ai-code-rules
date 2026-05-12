@@ -1,0 +1,55 @@
+# AI 产出代码 Review Checklist
+
+> 因为前 4 层约束做得好,review 从"找 bug"降级为"确认结构"。
+> 三层 checklist 走完,review 会更接近"确认结构",而不是重新理解整段代码。
+
+---
+
+## 结构层(必查)
+
+- [ ] 文件位置符合 `docs/02-architecture/README.md` 中定义的项目结构
+- [ ] 命名符合 `AGENTS.md`(组件 PascalCase / 工具 camelCase / 常量 UPPER_SNAKE)
+- [ ] 使用了项目内组件库,没用原版替代品
+- [ ] 没有自创项目里不存在的工具函数
+- [ ] 状态层用法符合 `docs/02-architecture/README.md` 或项目补充的状态管理文档
+
+---
+
+## 副作用层(必查)
+
+- [ ] `setInterval` / `setTimeout` 有清理(或用了框架托管的版本)
+- [ ] `addEventListener` 有对应 `removeEventListener`
+- [ ] 订阅(WebSocket / EventSource)有取消订阅
+- [ ] 异步请求在页面销毁后不会出错
+- [ ] 没有裸 `$bus.$emit`(用了 store action 或 props)
+
+---
+
+## 可维护性层(必查)
+
+- [ ] 没有 magic number(数字常量必须命名)
+- [ ] 没有 magic string(状态字符串必须用枚举或常量)
+- [ ] 没有大段注释掉的旧代码
+- [ ] 函数命名能让下一个人 30 秒看懂
+- [ ] 复杂逻辑有简短注释说"为什么这么写",不只是"在做什么"
+
+---
+
+## 违反 Anti-Pattern 检查
+
+- [ ] 没有触犯 `docs/05-ai/anti-patterns.md` 中的任何一条
+
+---
+
+## 涉及架构决策时(额外检查)
+
+- [ ] 没有走 `docs/05-ai/forbidden-suggestions.md` 中已被否决的方向
+- [ ] 与现有 ADR 不冲突;若冲突,有新 ADR 论证
+
+---
+
+## Review 通过标准
+
+- 上述所有项勾选 = 可合
+- 任意一项未通过 = 退回 AI 重写或人工修复
+- 不允许"差不多了先合,后面再说"

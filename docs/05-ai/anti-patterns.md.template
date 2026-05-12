@@ -1,0 +1,205 @@
+# Anti-Patterns
+
+> AI 最容易犯的错。
+> **随 review 触发更新** —— 发现 AI 重复触犯就补一条。
+
+每条 anti-pattern 三段式:错误代码 + 为什么错 + 正确代码。
+
+---
+
+## ❌ Anti-Pattern 1:状态散落在组件 data
+
+### 错误代码
+
+```js
+// OrderListPage.vue
+export default {
+  data() {
+    return {
+      keyword: '',
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      listData: [],
+      selectedIds: [],
+      loading: false,
+      exportLoading: false,
+      deleteDialogVisible: false,
+      editDialogVisible: false,
+      currentRow: null,
+      filterCondition: {}
+      // ... 还有 18 个字段
+    }
+  }
+}
+```
+
+### 为什么错
+
+- 复杂页面状态散落,子组件无法复用
+- 状态难追踪,新人接手要逐字段读代码
+- 销毁后异步回写容易污染
+
+### 正确写法
+
+```js
+// 用页面级 store
+export const useOrderStore = definePageStore('orderList', {
+  source: () => ({ response: null }),
+  state: () => ({
+    keyword: '',
+    page: 1,
+    selectedIds: []
+  })
+})
+```
+
+---
+
+## ❌ Anti-Pattern 2:裸 setInterval 没清理
+
+### 错误代码
+
+```js
+mounted() {
+  setInterval(() => {
+    this.fetchData()
+  }, 5000)
+}
+```
+
+### 为什么错
+
+- 页面离开后，如果未及时清理定时器,会占用网络和计算资源
+- `beforeDestroy` 漏写 `clearInterval` 就是内存泄漏
+
+### 正确写法
+
+```js
+// 在页面级 store 的 enter 钩子里
+enter() {
+  this.$setInterval(() => {
+    this.search()
+  }, 5000)
+}
+// leave 时自动清理,不需要手动写
+```
+
+---
+
+## ❌ Anti-Pattern 3:用 EventBus 跨组件通信
+
+### 错误代码
+
+```js
+// FilterPanel.vue
+this.$bus.$emit('refresh-table')
+
+// TablePanel.vue
+mounted() {
+  this.$bus.$on('refresh-table', this.fetchData)
+},
+beforeDestroy() {
+  this.$bus.$off('refresh-table')  // 经常忘记
+}
+```
+
+### 为什么错
+
+- 全局污染:`$bus` 是全局对象,事件名冲突难排查
+- 隐式耦合:从代码搜不到"谁触发了 refresh-table"
+- 销毁顺序:`beforeDestroy` 漏写一次就内存泄漏
+
+### 正确写法
+
+```js
+// 用 store action 直接调用
+// FilterPanel.vue
+this.pageStore.search()
+
+// TablePanel.vue —— 不需要监听,数据从 store 来
+computed: {
+  list() {
+    return this.pageStore.list
+  }
+}
+```
+
+---
+
+## ❌ Anti-Pattern 4:AI 自创不存在的工具函数
+
+### 错误代码
+
+```js
+// AI 凭空写出一个项目里不存在的工具
+import { formatCurrency } from '@/utils/format'
+
+const display = formatCurrency(price)
+```
+
+### 为什么错
+
+- 项目里可能根本没有这个工具函数
+- 项目里可能有同功能但不同名的工具(如 `formatPrice`)
+- 重复定义工具函数会让 utils/ 越来越乱
+
+### 正确写法
+
+- 先在项目内搜索类似函数名(`format` / `currency` / `price`)
+- 找到就用现成的
+- 真的没有,先问,不要直接创建
+
+---
+
+## ❌ Anti-Pattern 5:混用不兼容的表单组件
+
+### 错误代码
+
+```vue
+<custom-form>
+  <el-form-item label="姓名">
+    <el-input v-model="name" />
+  </el-form-item>
+</custom-form>
+```
+
+### 为什么错
+
+- 项目自定义 Form 和原生 form-item 的 prop 协议不兼容
+- 校验逻辑会失效
+- 视觉样式可能错位
+
+### 正确写法
+
+```vue
+<custom-form>
+  <custom-form-item label="姓名">
+    <custom-input v-model="name" />
+  </custom-form-item>
+</custom-form>
+```
+
+---
+
+## 模板:新增 anti-pattern 时
+
+复制下面模板,填空:
+
+```markdown
+## ❌ Anti-Pattern N:[标题]
+
+### 错误代码
+\`\`\`js
+[填写]
+\`\`\`
+
+### 为什么错
+- [填写]
+- [填写]
+
+### 正确写法
+\`\`\`js
+[填写]
+\`\`\`
+```

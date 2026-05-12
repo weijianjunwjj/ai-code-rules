@@ -1,0 +1,52 @@
+# CLAUDE.md
+
+> Claude Code 专属补丁。
+> **冲突时以 `AGENTS.md` 为准。**
+
+---
+
+## 引用 AGENTS.md
+
+所有项目级规则参见 `./AGENTS.md`。本文件只补充 Claude Code 特有的工作流偏好,不重复项目规则。
+
+---
+
+## 工作流偏好
+
+### 编辑文件
+- 优先使用 `view` + `str_replace`,不要无脑重写整个文件
+- 编辑前先 `view` 当前内容,不要凭印象改
+
+### 多文件改动
+- 涉及 3 个以上文件,先列计划再动手
+- 计划包括:要改哪些文件 / 每个文件改什么 / 改动顺序
+
+### 创建新文件
+- 创建前先 `view` 目录结构,确认放在正确位置
+- 文件位置参考 `AGENTS.md` 中的项目结构
+
+### 运行命令
+- 包管理用项目指定的工具(见 `docs/00-global/tech-stack.md`)
+- 不要随意 `npm install` 新依赖,问我
+
+---
+
+## 涉及架构建议或新方案时
+
+**必须**先读:
+
+- `docs/05-ai/forbidden-suggestions.md`
+- `docs/02-architecture/decisions/`
+
+已被否决的方案不要再提。
+
+---
+
+## Code Review 偏好
+
+提交前自检:
+
+- [ ] 结构符合 `AGENTS.md`
+- [ ] 没有触犯 `docs/05-ai/anti-patterns.md` 任一条
+- [ ] 副作用有清理(timer / event listener / 异步请求)
+- [ ] 没有自创工具函数

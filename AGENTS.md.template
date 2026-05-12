@@ -1,0 +1,81 @@
+# AGENTS.md
+
+> 给所有 AI 编码助手的入口规则。
+> 控制在 200 行以内。超过就把详细内容下沉到 `docs/`。
+
+---
+
+## 项目基本信息
+
+- **项目名称**:[填写]
+- **技术栈**:[Vue 2.6 / Vue 3 / React / 其他]
+- **架构**:[单体 / 微前端 / Monorepo]
+- **主要 UI 库**:[填写,如 Element UI / Ant Design / 项目自定义组件库]
+- **状态管理**:[Vuex / Pinia / Redux / 其他]
+
+---
+
+## 命名规范
+
+- 组件文件:PascalCase
+- 工具函数:camelCase
+- 常量:UPPER_SNAKE_CASE
+- CSS 类名:kebab-case
+- [按项目实际补充]
+
+---
+
+## 必须使用的组件 / 工具
+
+- 弹窗 → [项目自定义 Dialog 组件名]
+- 表单 → [项目自定义 Form 组件名]
+- 消息提示 → [项目自定义 Message 组件名]
+- [禁止混用 X 和 Y]
+- [按项目实际补充]
+
+---
+
+## 禁止的反模式
+
+- 禁止在组件 data 里塞超过 15 个字段(改用项目页面级状态方案)
+- 禁止用 `$bus.$emit` 跨组件通信
+- 禁止裸 `setInterval`(必须有清理机制)
+- 禁止自创工具函数(先在 `utils/` 搜索,找不到再问)
+- 禁止主动重构与当前任务无关的代码
+- [按项目实际补充]
+
+---
+
+## 涉及架构建议时
+
+提出新方案前,**必须先读**:
+
+- `docs/05-ai/forbidden-suggestions.md` —— 已被否决的方案不要再提
+- `docs/02-architecture/decisions/` —— 历史 ADR
+
+涉及状态管理选型时:
+
+- 优先阅读 `docs/02-architecture/README.md`
+- 如果项目已补充 `docs/02-architecture/state-management.md`,以该文件为准
+
+---
+
+## AI 不确定时的默认行为
+
+- 不要猜接口字段名 —— 问我
+- 不要发明项目里不存在的工具函数 —— 先搜 `utils/`,找不到问我
+- 不要修改 `AGENTS.md` 之外的项目规范 —— 问我
+- 不要建议升级框架大版本 —— 看 `docs/00-global/tech-stack.md`,版本以那里为准
+
+---
+
+## 引用其他文档
+
+| 场景 | 必读文档 |
+|---|---|
+| 写代码前 | `docs/00-global/principles.md` |
+| 涉及业务术语 | `docs/01-context/` |
+| 涉及架构层 | `docs/02-architecture/` |
+| 写每个组件前 | `docs/03-components/` |
+| 做典型任务前 | `docs/04-patterns/` |
+| 提架构建议前 | `docs/05-ai/forbidden-suggestions.md` |
